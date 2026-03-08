@@ -62,7 +62,7 @@ class MorphologyService:
         if self.MORPHOLOGY_FILE.exists():
             return
 
-        self.MORPHOLOGY_FILE.parent.mkdir()
+        self.MORPHOLOGY_FILE.parent.mkdir(exist_ok=True)
 
         print('Downloading metadata...')
         chapters = client.metadata().chapters
