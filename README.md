@@ -57,3 +57,59 @@ Test the parser:
 ```
 python tests/parser_test.py
 ```
+
+## Transformer Parser Dry-Run
+
+Run a short transformer training/evaluation cycle and save a checkpoint:
+
+```
+PYTHONPATH=. python tools/dry_run_transformer_parser.py --synthetic-fallback
+```
+
+This command first tries the real parser pipeline (using cached `.data` when available), and falls back to a synthetic smoke run if API/cache is unavailable.
+
+Checkpoint output defaults to:
+
+```
+.model/transformer_parser_dry_run.pt
+```
+
+## Parse a Verse Chunk From Checkpoint
+
+Load a saved transformer checkpoint and parse one verse chunk (graph):
+
+```
+PYTHONPATH=. python tools/load_checkpoint_and_parse.py \
+  --checkpoint .model/transformer_parser_dry_run.pt \
+  --location 1:1 \
+  --graph 1
+```
+
+Notes:
+
+* `--graph` is the chunk index within the verse (starting at `1`).
+* This command requires parser data (`.data`) or reachable API access.
+
+### One-Command Offline Cache Bootstrap
+
+If API access is unavailable, bootstrap parser cache from local predownloaded resources:
+
+```
+PYTHONPATH=. python tools/bootstrap_offline_cache.py --force
+```
+
+Then parse offline by combining bootstrap with checkpoint loading:
+
+```
+PYTHONPATH=. python tools/load_checkpoint_and_parse.py \
+  --checkpoint .model/transformer_parser_offline.pt \
+  --location 1:1 \
+  --graph 1 \
+  --bootstrap-offline
+```
+
+Bootstrap behavior:
+
+* Copies `syntax.txt` from local `quranic-corpus-api` resources when found.
+* Uses a provided `--morphology-tsv-source` if available.
+* Otherwise generates a synthetic `morphology.tsv` from syntax token-node counts, which is sufficient to run offline parser flows.
